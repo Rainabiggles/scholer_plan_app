@@ -6,6 +6,18 @@ class StorageService {
   static const String _keyDraftNote = 'draft_note';
   static const String _keyDraftDate = 'draft_date';
   static const String _keyIsLoggedIn = 'isLoggedIn';
+  static const String _keyUserName = 'userName';
+
+  // --- USER NAME ---
+  static Future<String> getUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyUserName) ?? 'Student';
+  }
+
+  static Future<void> setUserName(String name) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyUserName, name);
+  }
 
   // --- LOGIN SESSION ---
   static Future<bool> isLoggedIn() async {

@@ -2,12 +2,26 @@ import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import 'home_screen.dart';
 
-class SignUpScreen extends StatelessWidget {
+class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
-  Future<void> _navigateToHome(BuildContext context) async {
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  final List<Map<String, dynamic>> _categories = [
+    {'title': 'Math', 'icon': Icons.smart_toy_rounded, 'color': const Color(0xFF53A2FF), 'selected': true},
+    {'title': 'Coding/Logic', 'icon': Icons.lightbulb_rounded, 'color': const Color(0xFF2EC4B6), 'selected': true},
+    {'title': 'Art', 'icon': Icons.palette_rounded, 'color': const Color(0xFF907AD6), 'selected': false},
+    {'title': 'Music', 'icon': Icons.music_note_rounded, 'color': const Color(0xFFFF5A5F), 'selected': false},
+    {'title': 'Science', 'icon': Icons.science_rounded, 'color': const Color(0xFFE63946), 'selected': false},
+    {'title': 'Reading', 'icon': Icons.menu_book_rounded, 'color': const Color(0xFFFFB703), 'selected': false},
+  ];
+
+  Future<void> _startLearning() async {
     await StorageService.setLoggedIn(true);
-    if (context.mounted) {
+    if (mounted) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const HomeScreen()),
@@ -17,150 +31,130 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const primaryCoral = Color(0xFFFF6B61);
+    const darkText = Color(0xFF2D3142);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFFAF7F2),
       appBar: AppBar(
-        title: const Text('Welcome'),
-        backgroundColor: Colors.lightBlueAccent,
-        foregroundColor: Colors.white,
-        centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_rounded, color: darkText),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 20),
-
-              // Section Title
+              // Header
               const Text(
-                'Sign up for Scholarplan:',
-                textAlign: TextAlign.center,
+                'Pick what you love',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                  color: darkText,
                 ),
               ),
-
-              const SizedBox(height: 32),
-
-              // 1. ID +62 Phone number Option
-              OutlinedButton.icon(
-                onPressed: () => _navigateToHome(context),
-                icon: const Icon(Icons.phone_android, color: Colors.lightBlueAccent),
-                label: const Text(
-                  'ID +62 Phone number',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.yellow,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: const BorderSide(color: Colors.lightBlueAccent, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+              const SizedBox(height: 8),
+              Text(
+                'Select subjects to customize your learning planner',
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
               ),
+              const SizedBox(height: 24),
 
-              const SizedBox(height: 20),
+              // Categories Grid
+              Expanded(
+                child: GridView.builder(
+                  itemCount: _categories.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 1.1,
+                  ),
+                  itemBuilder: (context, index) {
+                    final item = _categories[index];
+                    final bool isSelected = item['selected'] as bool;
+                    final Color cardColor = item['color'] as Color;
 
-              // Divider "Or"
-              Row(
-                children: [
-                  Expanded(child: Divider(color: Colors.grey.shade400)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                    child: Text(
-                      'Or',
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w500,
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _categories[index]['selected'] = !isSelected;
+                        });
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        decoration: BoxDecoration(
+                          color: cardColor,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: cardColor.withOpacity(0.4),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ]
+                              : [],
+                          border: isSelected
+                              ? Border.all(color: Colors.white, width: 3)
+                              : null,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              item['icon'] as IconData,
+                              size: 42,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              item['title'] as String,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Start Learning Button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _startLearning,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryCoral,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
                     ),
+                    elevation: 0,
                   ),
-                  Expanded(child: Divider(color: Colors.grey.shade400)),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // 2. Continue with Email
-              ElevatedButton.icon(
-                onPressed: () => _navigateToHome(context),
-                icon: const Icon(Icons.email_outlined),
-                label: const Text(
-                  'Continue with Email',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.yellow,
-                  foregroundColor: Colors.black87,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 1,
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // 3. Continue with Google
-              OutlinedButton.icon(
-                onPressed: () => _navigateToHome(context),
-                icon: const Icon(Icons.g_mobiledata_rounded, size: 28, color: Colors.redAccent),
-                label: const Text(
-                  'Continue with Google',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  side: BorderSide(color: Colors.grey.shade300, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 36),
-
-              // Footer: Already have an account? Log in
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Already have an account? ',
+                  child: const Text(
+                    'Start Learning',
                     style: TextStyle(
-                      fontSize: 15,
-                      color: Colors.grey.shade700,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () => _navigateToHome(context),
-                    child: const Text(
-                      'Log in',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.lightBlueAccent,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
+              const SizedBox(height: 12),
             ],
           ),
         ),

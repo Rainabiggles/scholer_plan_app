@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'screens/welcome_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const MyApp());
@@ -12,14 +13,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Scholarplan',
+      title: 'APTivo Scholarplan',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.yellow),
+      theme: AppTheme.theme.copyWith(
         textTheme: GoogleFonts.poppinsTextTheme(),
-        useMaterial3: true,
       ),
       home: const WelcomeScreen(),
-    ); //
-  } //
-} //
+    );
+  }
+}
