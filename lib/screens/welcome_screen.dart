@@ -11,18 +11,10 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  final TextEditingController _nameController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
     _checkLoginStatus();
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
   }
 
   Future<void> _checkLoginStatus() async {
@@ -35,159 +27,100 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     }
   }
 
-  Future<void> _onContinue() async {
-    final name = _nameController.text.trim();
-    if (name.isNotEmpty) {
-      await StorageService.setUserName(name);
-    }
-    if (mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const SignUpScreen()),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    const primaryCoral = Color(0xFFFF6B61);
-    const darkText = Color(0xFF2D3142);
-
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7F2),
+      backgroundColor: const Color(0xFFFFFDE7),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 20),
-              // App Branding
-              const Text(
-                'APTivo',
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                  color: primaryCoral,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 30),
+              const Spacer(),
 
-              // Cute Flower Mascot ("Petal")
-              SizedBox(
-                width: 140,
-                height: 140,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const Icon(
-                      Icons.filter_vintage_rounded,
-                      size: 140,
-                      color: primaryCoral,
-                    ),
-                    Positioned(
-                      top: 46,
-                      child: Row(
-                        children: [
-                          _buildEye(),
-                          const SizedBox(width: 10),
-                          _buildEye(),
-                        ],
+              // Logo / Graphic
+              Center(
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.lightBlueAccent,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.yellow.withValues(alpha: 0.5),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.school_rounded,
+                    size: 64,
+                    color: Colors.white,
+                  ),
                 ),
               ),
 
               const SizedBox(height: 32),
 
-              // Onboarding Greeting
+              // Title
               const Text(
-                "Hi! I'm Petal.\nWhat's your name?",
+                'Welcome!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: darkText,
-                  height: 1.3,
+                  color: Colors.lightBlueAccent,
                 ),
               ),
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 12),
 
-              // Form: Name Input
-              TextField(
-                controller: _nameController,
+              // Subtitle
+              Text(
+                'Organize your schedule, track your tasks, and achieve your goals with Scholarplan.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                decoration: InputDecoration(
-                  hintText: 'Type your name',
-                  hintStyle: TextStyle(color: Colors.grey.shade400),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide(color: Colors.grey.shade300),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide(color: Colors.grey.shade300),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: primaryCoral, width: 2),
-                  ),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey.shade700,
+                  height: 1.4,
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const Spacer(),
 
-              // Continue Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _onContinue,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryCoral,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+              // "Get Started" Button
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SignUpScreen(),
                     ),
-                    elevation: 0,
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.yellow,
+                  foregroundColor: Colors.black87,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
                   ),
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  elevation: 3,
+                ),
+                child: const Text(
+                  'Get Started',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEye() {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Container(
-          width: 16,
-          height: 16,
-          decoration: const BoxDecoration(
-            color: Color(0xFF2D3142),
-            shape: BoxShape.circle,
           ),
         ),
       ),
