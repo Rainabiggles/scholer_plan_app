@@ -43,10 +43,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               // Logo / Graphic
               Center(
                 child: Container(
-                  width: 120,
-                  height: 120,
+                  width: 130,
+                  height: 130,
                   decoration: BoxDecoration(
-                    color: Colors.lightBlueAccent,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -56,10 +55,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.school_rounded,
-                    size: 64,
-                    color: Colors.white,
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/app_icon.png',
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
